@@ -22,6 +22,12 @@ public static class ImgToPdf
 
         Log.Logger.Information("Read 1 file with name: {FileName}, Full path: '{Path}'", Path.GetFileName(path), path);
 
+        if (!ImageSecurityService.TryValidateImage(path, out var reason))
+        {
+            Log.Logger.Fatal("Image validation failed for '{Path}': {Reason}", path, reason);
+            return;
+        }
+
         using var images = new MagickImageCollection();
         images.Add(new MagickImage(path));
 

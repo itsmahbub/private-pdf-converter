@@ -2,11 +2,13 @@
 using ConsoleAppFramework;
 using PrivatePdfConverter;
 using PrivatePdfConverter.Commands;
+using PrivatePdfConverter.Services;
 
 var versionString = Assembly.GetEntryAssembly()?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0";
 
 Logger.Initialize();
 Logger.LogStart(versionString);
+ImageSecurityService.ConfigureResourceLimits();
 
 var app = ConsoleApp.Create();
 RegisterCommands(app);

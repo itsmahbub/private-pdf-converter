@@ -1,0 +1,6 @@
+name: private-pdf-converter/custom-csharp-queries
+version: 0.0.1
+library: false
+dependencies:
+  codeql/csharp-all: "*"
+
