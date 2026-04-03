@@ -1,0 +1,10 @@
+name: "PrivatePdfConverter CodeQL Config"
+
+queries:
+  - uses: security-and-quality
+  - uses: ./codeql/custom-queries/csharp
+
+paths:
+  - src
+  - tests
+

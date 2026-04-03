@@ -15,6 +15,7 @@ public static class DirToPdf
     {
         var filesPaths = path.LoadFilePathsFromDirectory();
         var supportedFiles = filesPaths.Where(x => Path.GetExtension(x).IsImage()).ToList();
+        var safeFiles = new List<string>();
 
         if (supportedFiles.Count == 0)
         {
@@ -22,8 +23,25 @@ public static class DirToPdf
             return;
         }
 
+        foreach (var supportedFile in supportedFiles)
+        {
+            if (ImageSecurityService.TryValidateImage(supportedFile, out var reason))
+            {
+                safeFiles.Add(supportedFile);
+                continue;
+            }
+
+            Log.Logger.Warning("Skipping image '{FileName}': {Reason}", Path.GetFileName(supportedFile), reason);
+        }
+
+        if (safeFiles.Count == 0)
+        {
+            Log.Logger.Warning("No safe image files were found in directory '{Path}' after validation", path);
+            return;
+        }
+
         using var images = new MagickImageCollection();
-        supportedFiles.ForEach(x => images.Add(new MagickImage(x)));
+        safeFiles.ForEach(x => images.Add(new MagickImage(x)));
 
         SaveAsPdf(path, images, output);
     }
