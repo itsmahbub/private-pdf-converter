@@ -23,7 +23,7 @@ public static class DirToPdf
         }
 
         using var images = new MagickImageCollection();
-        supportedFiles.ForEach(x => images.Add(new MagickImage(x)));
+        supportedFiles.ForEach(x => images.Add(FileService.LoadValidatedImage(x)));
 
         SaveAsPdf(path, images, output);
     }
