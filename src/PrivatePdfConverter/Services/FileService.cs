@@ -15,28 +15,35 @@ public static class FileService
 
     public static MagickImage LoadValidatedImage(string path)
     {
-        using var headerImage = new MagickImage();
-        headerImage.Ping(path);
-
-        var headerWidth = headerImage.Width;
-        var headerHeight = headerImage.Height;
-
-        if (headerWidth <= 0 || headerHeight <= 0)
+        try
         {
-            throw new InvalidDataException($"Image '{path}' has invalid dimensions declared in its header.");
+            using var headerImage = new MagickImage();
+            headerImage.Ping(path);
+
+            var headerWidth = headerImage.Width;
+            var headerHeight = headerImage.Height;
+
+            if (headerWidth <= 0 || headerHeight <= 0)
+            {
+                throw new InvalidDataException($"Image '{Path.GetFileName(path)}' has invalid dimensions declared in its header.");
+            }
+
+            var image = new MagickImage(path);
+
+            if (image.Width != headerWidth || image.Height != headerHeight)
+            {
+                var decodedWidth = image.Width;
+                var decodedHeight = image.Height;
+                image.Dispose();
+                throw new InvalidDataException($"Image '{Path.GetFileName(path)}' decoded to {decodedWidth}x{decodedHeight}, which does not match the header size of {headerWidth}x{headerHeight}.");
+            }
+
+            return image;
         }
-
-        var image = new MagickImage(path);
-
-        if (image.Width != headerWidth || image.Height != headerHeight)
+        catch (MagickException ex)
         {
-            var decodedWidth = image.Width;
-            var decodedHeight = image.Height;
-            image.Dispose();
-            throw new InvalidDataException($"Image '{path}' decoded to {decodedWidth}x{decodedHeight}, which does not match the header size of {headerWidth}x{headerHeight}.");
+            throw new InvalidDataException($"Image '{Path.GetFileName(path)}' is invalid or exceeds the allowed dimensions of 10000x10000.", ex);
         }
-
-        return image;
     }
 
     public static IEnumerable<string> LoadFilePathsFromDirectory(this string path, string searchPattern = "*")

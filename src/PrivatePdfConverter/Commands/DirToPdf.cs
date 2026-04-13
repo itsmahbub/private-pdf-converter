@@ -23,7 +23,24 @@ public static class DirToPdf
         }
 
         using var images = new MagickImageCollection();
-        supportedFiles.ForEach(x => images.Add(FileService.LoadValidatedImage(x)));
+
+        foreach (var supportedFile in supportedFiles)
+        {
+            try
+            {
+                images.Add(FileService.LoadValidatedImage(supportedFile));
+            }
+            catch (InvalidDataException ex)
+            {
+                Log.Logger.Warning(ex.Message);
+            }
+        }
+
+        if (images.Count == 0)
+        {
+            Log.Logger.Warning("No valid image files found in directory '{Path}'", path);
+            return;
+        }
 
         SaveAsPdf(path, images, output);
     }
