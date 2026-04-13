@@ -23,7 +23,24 @@ public static class DirToPdf
         }
 
         using var images = new MagickImageCollection();
-        supportedFiles.ForEach(x => images.Add(new MagickImage(x)));
+
+        foreach (var supportedFile in supportedFiles)
+        {
+            try
+            {
+                images.Add(new MagickImage(supportedFile));
+            }
+            catch (MagickException)
+            {
+                Log.Logger.Warning("Image '{FileName}' is invalid or exceeds the allowed dimensions of 10000x10000.", Path.GetFileName(supportedFile));
+            }
+        }
+
+        if (images.Count == 0)
+        {
+            Log.Logger.Warning("No valid image files found in directory '{Path}'", path);
+            return;
+        }
 
         SaveAsPdf(path, images, output);
     }
