@@ -26,11 +26,11 @@ public static class ImgToPdf
 
         try
         {
-            images.Add(FileService.LoadValidatedImage(path));
+            images.Add(new MagickImage(path));
         }
-        catch (InvalidDataException ex)
+        catch (MagickException)
         {
-            Log.Logger.Error(ex.Message);
+            Log.Logger.Error("Image '{FileName}' is invalid or exceeds the allowed dimensions of 10000x10000.", Path.GetFileName(path));
             return;
         }
 

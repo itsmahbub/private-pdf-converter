@@ -28,11 +28,11 @@ public static class DirToPdf
         {
             try
             {
-                images.Add(FileService.LoadValidatedImage(supportedFile));
+                images.Add(new MagickImage(supportedFile));
             }
-            catch (InvalidDataException ex)
+            catch (MagickException)
             {
-                Log.Logger.Warning(ex.Message);
+                Log.Logger.Warning("Image '{FileName}' is invalid or exceeds the allowed dimensions of 10000x10000.", Path.GetFileName(supportedFile));
             }
         }
 
